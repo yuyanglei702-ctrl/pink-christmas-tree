@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Merry Christmas · 粉红星河圣诞树</title>
+  <script type="module" crossorigin src="./assets/index-BfdSj_bl.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DHsgYA5O.css">
+</head>
+<body>
+  <div id="canvas-container" aria-label="粉红色3D浪漫圣诞树画布"></div>
+
+  <!-- 顶部优雅弧形标题与可定制浪漫寄语 -->
+  <header class="top-header" id="topHeader">
+    <svg class="arc-title-svg" viewBox="0 0 640 108" aria-label="Merry Christmas">
+      <defs>
+        <path id="merryArcPath" d="M 42,98 Q 320,14 598,98" fill="none" />
+        <linearGradient id="merryArcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#ffffff" />
+          <stop offset="50%" id="arcStopMid" stop-color="#ffb7df" />
+          <stop offset="100%" stop-color="#ffffff" />
+        </linearGradient>
+      </defs>
+      <text class="arc-title-text" fill="url(#merryArcGrad)" text-anchor="middle">
+        <textPath href="#merryArcPath" startOffset="50%">Merry Christmas</textPath>
+      </text>
+    </svg>
+    <p class="sub-title" id="subtitleText">致最爱的你 · 愿今夜星河与粉雪都为你盛开</p>
+  </header>
+
+  <!-- 右上角默认收起的定制菜单拉手 -->
+  <button class="dock-tab" id="toggleUiBtn" title="展开或收起定制菜单 (H)">✦ 定制菜单</button>
+
+  <!-- 底部极简玫瑰粉磨砂玻璃悬浮微光快捷栏 -->
+  <nav class="bottom-bar" id="bottomBar" aria-label="快捷控制">
+    <button class="orb-btn" id="replayBtn" title="重播开场展开动画 (R)">✦ 重播</button>
+    <button class="orb-btn active" data-shape="tree" title="粉钻圣诞树">▲ 粉钻树</button>
+    <button class="orb-btn" data-shape="unfold" title="星河展开相册圈">◎ 展开</button>
+    <button class="orb-btn" data-shape="heart" title="3D心动爱心">♥ 爱心</button>
+    <button class="orb-btn" data-shape="nebula" title="漫天星云">✧ 星云</button>
+    <button class="orb-btn" id="fireworkBtn" title="放炫彩烟花 (F)">✺ 烟花</button>
+    <button class="orb-btn" id="randomPhotoBtn" title="抽取一张回忆卡片/照片">◈ 抽回忆</button>
+    <button class="orb-btn" id="musicBtn" title="开关圣诞八音盒">♪ 八音盒</button>
+  </nav>
+
+  <!-- 右侧可收起透明侧边抽屉（默认收起） -->
+  <aside class="dock ui-hidden" id="controlDock">
+    <div class="dock-head">
+      <span class="dock-title">✦ 专属浪漫定制</span>
+      <button class="dock-close" id="closeDockBtn" title="收起菜单">收起 ❯</button>
+    </div>
+
+    <div class="dock-section">
+      <div class="dock-label">粉系炫彩配色</div>
+      <div class="pill-grid" id="themeGroup">
+        <button class="pill active" data-theme="sakuraIridescent">樱粉幻彩</button>
+        <button class="pill" data-theme="roseDiamond">玫瑰粉钻</button>
+        <button class="pill" data-theme="peachChampagne">蜜桃香槟</button>
+        <button class="pill" data-theme="auroraLilac">极光紫粉</button>
+      </div>
+    </div>
+
+    <div class="dock-section">
+      <div class="dock-label">专属寄语</div>
+      <div class="subtitle-edit-row">
+        <input type="text" id="subtitleInput" maxlength="40" placeholder="写一句送给她的话…" />
+        <button class="mini-save-btn" id="subtitleSaveBtn">更新</button>
+      </div>
+    </div>
+
+    <div class="dock-section">
+      <div class="dock-label">回忆照片挂件 <span id="photoModeBadge" class="badge">情话占位中</span></div>
+      <div class="action-col">
+        <label class="action-btn file-btn">
+          ＋ 添加回忆照片（可多选或直接拖入网页）
+          <input type="file" id="photoFileInput" accept="image/*" multiple hidden />
+        </label>
+        <button class="action-btn active" id="togglePhotosBtn">◈ 树梢挂件：开</button>
+        <button class="action-btn" id="clearPhotosBtn" hidden>✕ 清空网页导入照片</button>
+      </div>
+    </div>
+
+    <div class="dock-section">
+      <div class="dock-label">浪漫仪式</div>
+      <div class="action-col">
+        <button class="action-btn" id="wishBtn">★ 放飞许愿星</button>
+        <button class="action-btn active" id="autoRotateBtn">↻ 自动环绕：开</button>
+        <label class="action-btn file-btn">
+          ♫ 更换本地背景音乐
+          <input type="file" id="musicFileInput" accept="audio/*" hidden />
+        </label>
+        <button class="action-btn" id="hideAllUiBtn">👁 纯粹观赏模式 (H)</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 全屏拖拽上传提示层 -->
+  <div class="drop-overlay" id="dropOverlay" hidden>
+    <div class="drop-card">
+      <div class="drop-icon">✦ ♥ ✦</div>
+      <p>松开鼠标，立即把照片挂上粉钻圣诞树</p>
+    </div>
+  </div>
+
+  <!-- 放飞许愿星浮层 -->
+  <div class="modal-mask" id="wishModal" hidden>
+    <div class="wish-card">
+      <h3>写下一颗许愿星</h3>
+      <p class="wish-tip">写完点放飞，它会化成一颗粉白流星盘旋升上树顶绽放。</p>
+      <textarea id="wishInput" rows="3" maxlength="80" placeholder="写下送给她或属于你们的小心愿…"></textarea>
+      <div class="wish-actions">
+        <button class="ghost-btn" id="wishCancelBtn">取消</button>
+        <button class="primary-btn" id="wishSendBtn">放飞到树顶 ★</button>
+      </div>
+      <div class="wish-wall" id="wishWall"></div>
+    </div>
+  </div>
+
+  <!-- 3D 旋飞双面拍立得精赏浮层 -->
+  <div class="modal-mask photo-mask" id="photoModal" hidden>
+    <div class="polaroid-stage" id="polaroidStage">
+      <div class="polaroid-card" id="polaroidCard">
+        <div class="polaroid-face polaroid-front">
+          <div class="frame-window" id="polaroidWindow">
+            <img class="window-blur-bg" id="polaroidBgImg" alt="" aria-hidden="true" />
+            <img class="window-photo" id="polaroidImg" alt="回忆照片" />
+            <div class="placeholder-front-card" id="placeholderFrontCard" hidden>
+              <div class="ph-icon" id="phIcon">♥</div>
+              <p class="ph-quote" id="phQuote"></p>
+              <span class="ph-tip">轻点卡片翻面查看悄悄话</span>
+            </div>
+          </div>
+          <div class="polaroid-caption-bar">
+            <span id="polaroidFrontLabel">✦ FOR YOU ✦</span>
+          </div>
+        </div>
+
+        <div class="polaroid-face polaroid-back">
+          <div class="note-paper">
+            <div class="back-head">
+              <span id="polaroidBackTitle">✦ 回忆手记</span>
+              <button class="mini-btn" id="flipBackBtn">翻回正面 ↻</button>
+            </div>
+            <textarea id="photoNoteInput" placeholder="点这里写下这张照片背后的悄悄话，写完自动保存…"></textarea>
+            <div class="back-foot">
+              <span id="noteSavedTip">写完自动保存</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="polaroid-meta">
+        <span id="polaroidTitle">✦ 专属浪漫</span>
+        <span class="polaroid-hint">轻点卡片可 3D 翻面写悄悄话</span>
+      </div>
+
+      <div class="polaroid-nav">
+        <button class="nav-btn" id="prevPhotoBtn">← 上一张</button>
+        <button class="nav-btn" id="flipPhotoBtn">↻ 翻面写手记</button>
+        <button class="nav-btn" id="fitPhotoBtn" title="切换铺满或完整原图">⤢ 完整图</button>
+        <button class="nav-btn" id="nextPhotoBtn">下一张 →</button>
+        <button class="nav-btn close-btn" id="closePhotoBtn">✕ 挂回树梢</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 导演录屏模式专属：电影感拍立得特写展台与底部浪漫字幕条 -->
+  <div class="cinema-showcase" id="cinemaShowcase" aria-hidden="true">
+    <div class="cinema-polaroid" id="cinemaPolaroid">
+      <div class="cinema-frame-win">
+        <img class="cinema-bg-blur" id="cinemaBgBlur" alt="" />
+        <img class="cinema-photo" id="cinemaPhoto" alt="" />
+      </div>
+      <div class="cinema-polaroid-foot">
+        <div class="cinema-photo-title" id="cinemaPhotoTitle"></div>
+        <div class="cinema-photo-note" id="cinemaPhotoNote"></div>
+      </div>
+    </div>
+  </div>
+  <div class="cinema-caption" id="cinemaCaption"></div>
+
+  <div class="toast" id="toast"></div>
+</body>
+</html>
